@@ -1,0 +1,177 @@
+# Exemple : NodeMCU v2 (ESP8266) + module MAX485 branché sur le bus de la PAC.
+#   GPIO1 (TX) -> DI, GPIO3 (RX) -> RO, GPIO2 -> DE + RE
+#   A (jaune) / B (vert) de la PAC vers A / B du MAX485 (inverser si rien n'est reçu)
+
+substitutions:
+  name: warmpool
+
+esphome:
+  name: ${name}
+  friendly_name: PAC piscine
+
+esp8266:
+  board: nodemcuv2
+
+# L'UART0 (GPIO1/GPIO3) sert au bus RS485 : le journal série doit être coupé.
+logger:
+  baud_rate: 0
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: ${name}-secours
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  auth:
+    username: admin
+    password: !secret web_password
+
+external_components:
+  # Dépôt privé : soit on compile depuis un clone local (ci-dessous),
+  # soit on utilise une URL git avec un jeton d'accès.
+  - source:
+      type: local
+      path: components
+    components: [warmpool]
+
+uart:
+  id: bus_pac
+  tx_pin: GPIO1
+  rx_pin: GPIO3
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 512
+
+warmpool:
+  id: pac
+  uart_id: bus_pac
+  flow_control_pin: GPIO2
+  # Laisser à false pour une première mise en service : le module écoute sans
+  # rien émettre. Passer à true une fois les mesures et les réglages relus vérifiés.
+  send_writes: false
+
+climate:
+  - platform: warmpool
+    name: PAC
+
+sensor:
+  - platform: warmpool
+    name: Eau entrée
+    register: 2046
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: warmpool
+    name: Eau sortie
+    register: 2047
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: warmpool
+    name: Air extérieur
+    register: 2049
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+  - platform: warmpool
+    name: Évaporateur
+    register: 2048
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+  - platform: warmpool
+    name: Aspiration
+    register: 2045
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+  - platform: warmpool
+    name: Refoulement
+    register: 2050
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+  - platform: warmpool
+    name: Consigne chaud
+    register: 1136
+    multiply: 0.1
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 1
+    entity_category: diagnostic
+  # Registres bruts utiles pour la mise au point (anciens R10, R11, R18, R33).
+  - platform: warmpool
+    name: R10 marche (2011)
+    register: 2011
+    entity_category: diagnostic
+  - platform: warmpool
+    name: R11 mode (2012)
+    register: 2012
+    entity_category: diagnostic
+  - platform: warmpool
+    name: R18 sorties (2019)
+    register: 2019
+    signed: false
+    entity_category: diagnostic
+  - platform: warmpool
+    name: R33 contacts (2034)
+    register: 2034
+    signed: false
+    entity_category: diagnostic
+
+binary_sensor:
+  - platform: warmpool
+    name: Compresseur
+    register: 2019
+    bitmask: 0x0001
+    device_class: running
+  - platform: warmpool
+    name: Défaut
+    register: 2074
+    device_class: problem
+
+text_sensor:
+  - platform: warmpool
+    name: Défauts
+    type: faults
+  - platform: warmpool
+    name: État du bus
+    type: bus_state
+    entity_category: diagnostic
+
+switch:
+  - platform: warmpool
+    name: Mode silence
+    register: 1076
+    icon: mdi:volume-off

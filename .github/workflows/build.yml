@@ -1,0 +1,25 @@
+name: Compilation ESPHome
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer ESPHome
+        run: pip install esphome
+      - name: Secrets factices
+        run: |
+          cp secrets.example.yaml secrets.yaml
+          sed -i "s|AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=|$(openssl rand -base64 32)|" secrets.yaml
+      - name: Valider la configuration
+        run: esphome config warmpool.yaml
+      - name: Compiler
+        run: esphome compile warmpool.yaml
