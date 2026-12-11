@@ -121,7 +121,6 @@ void WarmpoolClimate::control(const climate::ClimateCall &call) {
 // ---------------------------------------------------------------------------
 
 void Warmpool::setup() {
-  this->check_uart_settings(9600, 1, uart::UART_CONFIG_PARITY_NONE, 8);
   if (this->flow_control_pin_ != nullptr) {
     this->flow_control_pin_->setup();
     this->flow_control_pin_->digital_write(false);
@@ -168,7 +167,6 @@ void Warmpool::dump_config() {
   ESP_LOGCONFIG(TAG, "  Délai de réponse : %u ms", (unsigned) this->response_delay_ms_);
   ESP_LOGCONFIG(TAG, "  Âge max. des réglages relus : %u ms", (unsigned) this->max_snapshot_age_ms_);
   ESP_LOGCONFIG(TAG, "  Drapeaux 3011 : réglages 0x%04X, étendus 0x%04X", this->settings_flag_, this->extra_flag_);
-  this->check_uart_settings(9600, 1, uart::UART_CONFIG_PARITY_NONE, 8);
 }
 
 // ---------------------------------------------------------------------------
