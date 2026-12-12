@@ -15,7 +15,7 @@ Différence avec `warmpool.yaml` (à la racine) : le composant n'est pas lu depu
 
 ## 2. Renseigner les secrets
 
-Dans Builder, bouton **SECRETS** en haut à droite. Garder ce qui y est déjà et ajouter les lignes de `secrets.yaml.example` avec les vraies valeurs (Wi-Fi, mots de passe, `api_key`). Pour `api_key` : `openssl rand -base64 32`, ou la clé que Builder affiche à l'étape suivante.
+Dans Builder, bouton **SECRETS** en haut à droite. Garder ce qui y est déjà et ajouter les lignes de `secrets.yaml.example` avec les vraies valeurs (Wi-Fi, mots de passe, `api_key`). Pour `api_key`, il faut 32 octets **encodés en base64**, donc une chaîne de **44 caractères** qui finit par `=` (par exemple `openssl rand -base64 32`, ou la clé que Builder affiche quand on crée un appareil avec l'assistant). Une chaîne de 32 caractères tapée à la main donne l'erreur « Encryption key must be base64 and 32 bytes long ».
 
 ## 3. Créer l'appareil
 
