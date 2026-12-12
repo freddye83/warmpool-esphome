@@ -26,7 +26,7 @@ L'UART matériel (GPIO1/GPIO3) sert au bus : le journal série est coupé (`logg
 **En ligne de commande :**
 
 
-1. Cloner ce dépôt (il est privé, ESPHome ne peut pas le télécharger seul sans jeton).
+1. Cloner ce dépôt.
 2. Copier `secrets.example.yaml` en `secrets.yaml` et le remplir (`openssl rand -base64 32` pour `api_key`).
 3. Premier flash par USB : `esphome run warmpool.yaml`. Les suivants passent par le WiFi.
 4. Ajouter l'appareil dans Home Assistant (intégration ESPHome, découverte automatique).

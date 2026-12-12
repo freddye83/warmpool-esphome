@@ -41,8 +41,8 @@ web_server:
     password: !secret web_password
 
 external_components:
-  # Dépôt privé : soit on compile depuis un clone local (ci-dessous),
-  # soit on utilise une URL git avec un jeton d'accès.
+  # Compilation depuis le clone local. ESPHome Builder télécharge plutôt le
+  # composant depuis GitHub : voir esphome-builder/pac-piscine.yaml.
   - source:
       type: local
       path: components

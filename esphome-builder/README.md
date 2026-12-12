@@ -5,7 +5,7 @@ ESPHome Builder (l'add-on « ESPHome Device Builder » de Home Assistant) compil
 - `pac-piscine.yaml` : la configuration de l'appareil, à coller dans Builder ;
 - `secrets.yaml.example` : les secrets à ajouter dans Builder.
 
-Différence avec `warmpool.yaml` (à la racine) : le composant n'est pas lu depuis un dossier local mais téléchargé depuis ce dépôt GitHub (branche `main`). Le dépôt étant privé, Builder a besoin d'un jeton GitHub en lecture seule.
+Différence avec `warmpool.yaml` (à la racine) : le composant n'est pas lu depuis un dossier local mais téléchargé depuis ce dépôt GitHub public (branche `main`). Aucun jeton n'est nécessaire.
 
 ## 1. Installer l'add-on
 
@@ -13,26 +13,19 @@ Différence avec `warmpool.yaml` (à la racine) : le composant n'est pas lu depu
 2. Chercher **ESPHome Device Builder**, **Installer**, puis **Démarrer** et cocher **Afficher dans la barre latérale**.
 3. Ouvrir **ESPHome Builder** dans la barre latérale.
 
-## 2. Créer un jeton GitHub
+## 2. Renseigner les secrets
 
-1. GitHub > Settings > Developer settings > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.
-2. Repository access : **Only select repositories** > `freddye83/warmpool-esphome`.
-3. Repository permissions : **Contents : Read-only** (rien d'autre).
-4. Copier le jeton (`github_pat_...`).
+Dans Builder, bouton **SECRETS** en haut à droite. Garder ce qui y est déjà et ajouter les lignes de `secrets.yaml.example` avec les vraies valeurs (Wi-Fi, mots de passe, `api_key`). Pour `api_key` : `openssl rand -base64 32`, ou la clé que Builder affiche à l'étape suivante.
 
-## 3. Renseigner les secrets
-
-Dans Builder, bouton **SECRETS** en haut à droite. Garder ce qui y est déjà et ajouter les lignes de `secrets.yaml.example` avec les vraies valeurs (Wi-Fi, mots de passe, `api_key`, `github_token`). Pour `api_key` : `openssl rand -base64 32`, ou la clé que Builder affiche à l'étape suivante.
-
-## 4. Créer l'appareil
+## 3. Créer l'appareil
 
 1. **+ NEW DEVICE** > **Continue** > nom `warmpool` > type **ESP8266** (ou passer l'assistant avec **Skip**).
 2. Sur la carte de l'appareil, **EDIT** : remplacer tout le contenu par `pac-piscine.yaml`, puis **SAVE**.
-3. **VALIDATE** doit répondre « Configuration valid ». Une erreur sur `github_token` veut dire que le jeton est absent des secrets ou n'a pas accès au dépôt.
+3. **VALIDATE** doit répondre « Configuration valid ». Une erreur au téléchargement du composant veut dire que Home Assistant n'accède pas à github.com.
 
 Le YAML suppose un NodeMCU v2 (`board: nodemcuv2`) et le câblage du README principal (GPIO1/GPIO3 vers le MAX485, GPIO2 sur DE/RE). Pour une autre carte, changer `board:` et les broches.
 
-## 5. Premier flash (par USB)
+## 4. Premier flash (par USB)
 
 L'ESP doit être **débranché du MAX485** pendant le flash par USB : GPIO1/GPIO3 sont aussi les broches du port série.
 
@@ -43,7 +36,7 @@ Le plus simple :
 
 (Si Home Assistant est servi en HTTPS, **INSTALL** > **Plug into this computer** fait la même chose directement depuis Builder.)
 
-## 6. Mise en service
+## 5. Mise en service
 
 1. Rebrancher le MAX485 et alimenter l'ESP. La carte passe **ONLINE** dans Builder ; **LOGS** affiche les journaux par le Wi-Fi.
 2. Home Assistant propose l'appareil dans **Paramètres** > **Appareils et services** (découverte ESPHome) : **Configurer**, saisir la clé `api_key` si elle est demandée.

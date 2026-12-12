@@ -45,14 +45,11 @@ web_server:
     password: !secret web_password
 
 external_components:
-  # Dépôt privé : ESPHome Builder le télécharge avec un jeton GitHub
-  # (lecture seule, voir esphome-builder/README.md), rangé dans secrets.yaml.
+  # Composant téléchargé depuis le dépôt public (branche main).
   - source:
       type: git
       url: https://github.com/freddye83/warmpool-esphome
       ref: main
-      username: freddye83
-      password: !secret github_token
     components: [warmpool]
     refresh: 1d
 

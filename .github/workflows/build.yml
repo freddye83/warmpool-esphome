@@ -27,9 +27,6 @@ jobs:
       - name: Compiler
         run: esphome compile warmpool.yaml
       - name: Valider la configuration ESPHome Builder
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           cp secrets.yaml esphome-builder/secrets.yaml
-          echo "github_token: \"$GH_TOKEN\"" >> esphome-builder/secrets.yaml
           esphome config esphome-builder/pac-piscine.yaml
